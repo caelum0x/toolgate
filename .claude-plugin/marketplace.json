@@ -1,0 +1,18 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "toolgate",
+  "metadata": {
+    "description": "Scribase Toolgate for Claude Code: the hosted MCP server (27 priced tools, 18 free, every call quoted in micro-USD before it runs) plus a skill that teaches the agent to search by task, read the price and call."
+  },
+  "owner": {
+    "name": "Scribase",
+    "url": "https://scribase.com"
+  },
+  "plugins": [
+    {
+      "name": "toolgate",
+      "source": "./",
+      "description": "Scribase Toolgate MCP server and skill: one key for priced agent tools (DNS, WHOIS, geocoding, weather, SEC, papers, web reads, email checks, Scribase DB), quoted before each call."
+    }
+  ]
+}

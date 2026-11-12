@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "toolgate": {
+      "type": "http",
+      "url": "https://toolgate.scribase.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${TOOLGATE_KEY}"
+      }
+    }
+  }
+}

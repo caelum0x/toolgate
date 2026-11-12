@@ -1,0 +1,37 @@
+{
+  "name": "toolgate-cli",
+  "version": "0.1.0",
+  "description": "Command line and Claude Code skill for Scribase Toolgate: one key, 27 priced tools (18 free), every call quoted in micro-USD before it runs.",
+  "type": "module",
+  "bin": {
+    "toolgate": "bin/toolgate.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    ".mcp.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "claude-code",
+    "agent-tools",
+    "toolgate",
+    "scribase",
+    "cli"
+  ],
+  "homepage": "https://toolgate.scribase.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caelum0x/toolgate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/caelum0x/toolgate/issues"
+  },
+  "license": "MIT"
+}
