@@ -80,13 +80,14 @@ If `npx github:...` is slow for you, clone and run `node bin/toolgate.mjs` or `n
 
 ## Connect Claude Code (or any MCP client)
 
-The MCP endpoint is `https://toolgate.scribase.com/mcp` (streamable HTTP, bearer key). After `signup`:
+The MCP endpoint is `https://toolgate.scribase.com/mcp` (streamable HTTP, bearer key). Copy the line
+`signup` printed, or print it again with `toolgate mcp`:
 
 ```bash
-claude mcp add --transport http toolgate https://toolgate.scribase.com/mcp --header "Authorization: Bearer $(npx github:caelum0x/toolgate mcp --client json | node -pe 'JSON.parse(require("fs").readFileSync(0)).mcpServers.toolgate.headers.Authorization.slice(7)')"
+claude mcp add --transport http toolgate https://toolgate.scribase.com/mcp --header "Authorization: Bearer sk-t0-..."
 ```
 
-or just copy the line `signup` printed. `claude mcp list` then shows `toolgate: ... - ✓ Connected`.
+Checked 2026-11-12: `claude mcp list` then shows `toolgate: https://toolgate.scribase.com/mcp (HTTP) - ✔ Connected`.
 The server exposes five MCP tools: `search_tools`, `describe_tool`, `call_tool`, `balance`, `usage`.
 
 As a Claude Code plugin (adds the MCP server plus the skill in `skills/toolgate/SKILL.md`):
