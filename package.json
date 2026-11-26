@@ -1,6 +1,6 @@
 {
   "name": "toolgate-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command line and Claude Code skill for Scribase Toolgate: one key, 27 priced tools (18 free), every call quoted in micro-USD before it runs.",
   "type": "module",
   "bin": {
@@ -19,8 +19,15 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "claude-code",
+    "cursor",
+    "codex",
+    "ai-agent",
+    "ai-agent-tools",
     "agent-tools",
+    "llm-tools",
     "toolgate",
     "scribase",
     "cli"
