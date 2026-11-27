@@ -1,6 +1,6 @@
 # toolgate
 
-One key for 27 agent tools. 18 are free. Every call is priced in micro-USD before it runs and billed only if it succeeds.
+One key for 22 agent tools. 18 are free. Every call is priced in micro-USD before it runs and billed only if it succeeds.
 
 ![toolgate: list the free tools, call Wikipedia, geocode an address](docs/demo.gif)
 
@@ -37,7 +37,7 @@ web.read.readable            Read a web page as markdown       read    free
 web.search.brave             Search the web                    read    free
 web.search.searxng           Search the web                    read    free
 
-27 tools, 18 free. Prices in micro-USD (1,000,000 µ$ = $1), charged only when a call succeeds.
+22 tools, 18 free. Prices in micro-USD (1,000,000 µ$ = $1), charged only when a call succeeds.
 ```
 
 ## Get a key and call a tool
@@ -125,10 +125,10 @@ All 18 tools above are priced at 0 µ$. On 2026-11-12 I called each one with a f
 
 - Prices are in micro-USD. 1,000,000 µ$ = $1. `200 µ$` is $0.0002.
 - Free tools: $0, no balance needed, a fresh signup can call them right away.
-- Paid tools today: `scribase.db.query` 50 µ$, `rally.email.verify` 200 µ$, `rally.email.send` 400 µ$ per
-  recipient, `scribase.auth.magic_link.send` 400 µ$, `rally.leads.search` 2000 µ$ per result,
-  `rally.company.enrich` 5000 µ$, `scribase.db.branch.create` $0.01, `menivor.*` video tools up to $0.02.
-  `toolgate tools` always shows the live numbers.
+- Paid tools today (4, checked live 2026-11-27): `scribase.db.query` 50 µ$, `scribase.auth.magic_link.send`
+  400 µ$, `scribase.db.branch.create` $0.01, `menivor.video.render` $0.02 per second. The `rally.*`
+  tools (email verify/send, leads search, company enrich) listed here before are no longer in the
+  live catalog. `toolgate tools` always shows the live numbers.
 - Before a paid call runs, the price is quoted and held. If the call fails, the hold is released and
   nothing is charged. If it succeeds, exactly the quoted amount is captured.
 - A fresh signup has no balance: paid calls return `402 insufficient_balance` with a `topup_url`.

@@ -1,7 +1,7 @@
 {
   "name": "toolgate",
   "version": "0.1.0",
-  "description": "Scribase Toolgate MCP server and skill: one key for 27 priced agent tools (18 free), quoted before each call.",
+  "description": "Scribase Toolgate MCP server and skill: one key for 22 priced agent tools (18 free), quoted before each call.",
   "author": {
     "name": "Scribase",
     "url": "https://scribase.com"

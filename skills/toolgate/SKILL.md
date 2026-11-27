@@ -1,6 +1,6 @@
 ---
 name: toolgate
-description: Use when a task needs live outside data (DNS, WHOIS, geocoding, weather, SEC filings, company LEI, arXiv/OpenAlex papers, Hacker News, GitHub repos, npm/PyPI/crates package info, a web page as markdown, a Wikipedia summary) or a priced action (verify an email, enrich a company, send a transactional email, query a Scribase database). Scribase Toolgate serves 27 tools on one key; 18 are free; every call is quoted in micro-USD before it runs and billed only on success. Also use to connect Toolgate to Claude Code, Cursor or any MCP client.
+description: Use when a task needs live outside data (DNS, WHOIS, geocoding, weather, SEC filings, company LEI, arXiv/OpenAlex papers, Hacker News, GitHub repos, npm/PyPI/crates package info, a web page as markdown, a Wikipedia summary) or a priced action (verify an email, enrich a company, send a transactional email, query a Scribase database). Scribase Toolgate serves 22 tools on one key; 18 are free; every call is quoted in micro-USD before it runs and billed only on success. Also use to connect Toolgate to Claude Code, Cursor or any MCP client.
 ---
 
 # Toolgate: one key, priced tools, quoted before they run
@@ -51,11 +51,12 @@ Take the first case that holds.
 | `relay.chat.complete` | Chat completion through Scribase Relay (free models only). |
 | `menivor.video.status` | Menivor render job status; useful only with a Menivor connection. |
 
-Paid tools (prices from the live catalog, `toolgate tools`): `rally.email.verify` 200 µ$,
-`rally.email.send` 400 µ$ per recipient, `scribase.auth.magic_link.send` 400 µ$, `scribase.db.query`
-50 µ$, `scribase.db.branch.create` $0.01, `rally.company.enrich` 5000 µ$, `rally.leads.search`
-2000 µ$ per result, plus `menivor.*` video tools. A fresh signup has no balance: paid calls return
-`402 insufficient_balance` with a `topup_url`. Tell the user the price and the link; do not retry.
+Paid tools (prices from the live catalog, `toolgate tools`, checked live 2026-11-27): `scribase.db.query`
+50 µ$, `scribase.auth.magic_link.send` 400 µ$, `scribase.db.branch.create` $0.01, and
+`menivor.video.render` $0.02 per second. The `rally.*` tools listed here before (email verify/send,
+leads search, company enrich) are no longer in the live catalog. A fresh signup has no balance: paid
+calls return `402 insufficient_balance` with a `topup_url`. Tell the user the price and the link; do
+not retry.
 
 ## CLI
 

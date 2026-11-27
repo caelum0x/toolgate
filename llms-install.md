@@ -13,7 +13,7 @@ Toolgate is a hosted MCP server at `https://toolgate.scribase.com/mcp` (streamab
    Claude Code:  claude mcp add --transport http toolgate https://toolgate.scribase.com/mcp --header "Authorization: Bearer <key>"
    Cline / Cursor / other clients: add a streamable-HTTP server with URL `https://toolgate.scribase.com/mcp` and header `Authorization: Bearer <key>`.
 
-3. The server exposes 5 meta-tools: `search_tools`, `describe_tool`, `call_tool`, `balance`, `usage`. 18 of the 27 catalog tools are free and work immediately. Paid tools answer `402` with a `topup_url` until a balance is attached.
+3. The server exposes 5 meta-tools: `search_tools`, `describe_tool`, `call_tool`, `balance`, `usage`. 18 of the 22 catalog tools are free and work immediately. Paid tools answer `402` with a `topup_url` until a balance is attached.
 
 Verify: call `search_tools` with query `wikipedia`, then `call_tool` with `knowledge.wikipedia.summary` and `{"title":"Ada Lovelace"}`.
 
