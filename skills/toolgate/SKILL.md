@@ -1,6 +1,6 @@
 ---
 name: toolgate
-description: Use when a task needs live outside data (DNS, WHOIS, geocoding, weather, SEC filings, company LEI, arXiv/OpenAlex papers, Hacker News, GitHub repos, npm/PyPI/crates package info, a web page as markdown, a Wikipedia summary) or a priced action (verify an email, enrich a company, send a transactional email, query a Scribase database). Scribase Toolgate serves 22 tools on one key; 18 are free; every call is quoted in micro-USD before it runs and billed only on success. Also use to connect Toolgate to Claude Code, Cursor or any MCP client.
+description: Use when a task needs live outside data (DNS, WHOIS, geocoding, weather, SEC filings, company LEI, arXiv/OpenAlex papers, Hacker News, GitHub repos, npm/PyPI/crates package info, a web page as markdown, a Wikipedia summary) or a priced action (send a magic sign-in link, create a database branch, query a Scribase database, render a Menivor video). Scribase Toolgate serves 22 tools on one key; 18 are free; every call is quoted in micro-USD before it runs and billed only on success. Also use to connect Toolgate to Claude Code, Cursor or any MCP client.
 ---
 
 # Toolgate: one key, priced tools, quoted before they run
