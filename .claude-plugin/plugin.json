@@ -1,6 +1,6 @@
 {
   "name": "toolgate",
-  "description": "Scribase Toolgate: one key for 22 priced agent tools (18 free). The hosted MCP server plus a skill that searches by task, reads the price in micro-USD and calls; failed calls are never billed. Set TOOLGATE_KEY from `npx github:caelum0x/toolgate signup`.",
+  "description": "Scribase Toolgate: one key for 23 agent tools (18 free), spend caps enforced before each call. The hosted MCP server plus a skill that searches by task, reads the price in micro-USD and calls; failed calls are never billed. Set TOOLGATE_KEY from `npx github:caelum0x/toolgate signup`.",
   "version": "0.1.0",
   "mcpServers": "./.mcp.json",
   "author": {
