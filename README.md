@@ -1,6 +1,6 @@
 # toolgate
 
-One key for 22 agent tools. 18 are free. Every call is priced in micro-USD before it runs and billed only if it succeeds.
+One key for 23 agent tools. 18 are free. Every call is priced in micro-USD before it runs and billed only if it succeeds.
 
 ![toolgate: list the free tools, call Wikipedia, geocode an address](docs/demo.gif)
 
@@ -37,7 +37,7 @@ web.read.readable            Read a web page as markdown       read    free
 web.search.brave             Search the web                    read    free
 web.search.searxng           Search the web                    read    free
 
-22 tools, 18 free. Prices in micro-USD (1,000,000 µ$ = $1), charged only when a call succeeds.
+23 tools, 18 free, 5 priced. Prices in micro-USD (1,000,000 µ$ = $1), charged only when a call succeeds.
 ```
 
 ## Get a key and call a tool

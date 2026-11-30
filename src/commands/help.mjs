@@ -1,6 +1,6 @@
 import { c } from "../format.mjs";
 
-export const HELP = `${c.bold("toolgate")} - one key for 22 priced tools (18 free), quoted before each call
+export const HELP = `${c.bold("toolgate")} - one key for 23 tools (18 free), quoted before each call
 
 ${c.bold("no key needed")}
   toolgate tools [--free] [--json]          every tool with its price
