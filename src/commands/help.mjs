@@ -1,6 +1,32 @@
 import { c } from "../format.mjs";
+import { api, flattenCatalog } from "../api.mjs";
+import { loadConfig } from "../config.mjs";
 
-export const HELP = `${c.bold("toolgate")} - one key for 23 tools (18 free), quoted before each call
+/** Used only if the live catalog can't be reached (offline, DNS, timeout). Keep close to reality. */
+const FALLBACK_COUNTS = { tools: 23, free: 18 };
+const LIVE_FETCH_TIMEOUT_MS = 1500;
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms)),
+  ]);
+}
+
+/** Live tool/free counts from the public catalog endpoint (no key needed), falling back on any error. */
+export async function liveCounts(cfg) {
+  try {
+    const catalog = await withTimeout(api.catalog(cfg || loadConfig()), LIVE_FETCH_TIMEOUT_MS);
+    const rows = flattenCatalog(catalog);
+    if (!rows.length) throw new Error("empty catalog");
+    return { tools: rows.length, free: rows.filter((r) => r.free).length };
+  } catch {
+    return FALLBACK_COUNTS;
+  }
+}
+
+function render({ tools, free }) {
+  return `${c.bold("toolgate")} - one key for ${tools} tools (${free} free), quoted before each call
 
 ${c.bold("no key needed")}
   toolgate tools [--free] [--json]          every tool with its price
@@ -25,7 +51,9 @@ ${c.bold("env")}  TOOLGATE_KEY, TOOLGATE_URL (default https://toolgate.scribase.
 Prices are micro-USD: 1,000,000 µ$ = $1. Failed calls are not billed.
 Docs: https://toolgate.scribase.com/docs   Catalog: https://toolgate.scribase.com/catalog
 `;
+}
 
-export async function help() {
-  console.log(HELP);
+export async function help(cfg) {
+  const counts = await liveCounts(cfg);
+  console.log(render(counts));
 }

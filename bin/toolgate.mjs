@@ -11,7 +11,8 @@ const COMMANDS = { tools, list: tools, search, describe, call, signup, balance, 
 
 async function main(argv) {
   const [name = "help", ...rest] = argv;
-  if (name === "--help" || name === "-h") return help();
+  const cfg = loadConfig();
+  if (name === "--help" || name === "-h") return help(cfg);
   if (name === "--version" || name === "-v") {
     const { createRequire } = await import("node:module");
     const pkg = createRequire(import.meta.url)("../package.json");
@@ -20,11 +21,10 @@ async function main(argv) {
   const cmd = COMMANDS[name];
   if (!cmd) {
     process.stderr.write(`unknown command "${name}"\n\n`);
-    await help();
+    await help(cfg);
     process.exitCode = 2;
     return;
   }
-  const cfg = loadConfig();
   await cmd(cfg, parseArgs(rest));
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "toolgate-cli",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Command line and Claude Code skill for Scribase Toolgate: one key, 23 tools (18 free), every call priced and spend-capped in micro-USD before it runs.",
   "type": "module",
   "bin": {
