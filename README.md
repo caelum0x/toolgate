@@ -1,5 +1,7 @@
 # toolgate
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-caelum0x-toolgate-b13b4f8c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-caelum0x-toolgate-b13b4f8c)
+
 One key for 27 agent tools. 18 are free. Every call is priced in micro-USD before it runs and billed only if it succeeds.
 
 ![toolgate: list the free tools, call Wikipedia, geocode an address](docs/demo.gif)
