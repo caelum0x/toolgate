@@ -18,7 +18,15 @@ export function assertToolId(id) {
   return id;
 }
 
-async function request(cfg, method, path, { body, auth = true, query } = {}) {
+const NO_KEY_MESSAGE = "No key. Run `toolgate signup` (free, no card) or set TOOLGATE_KEY.";
+
+/**
+ * One request to the API. Every failure comes back as a ToolgateError with a code:
+ * no_key, network, bad_response (a 2xx that is not a JSON object), http_<status>
+ * (an error status with no readable error body), or the server's own error code.
+ * With envelope: true the whole { ok, data, meta } object is returned instead of data.
+ */
+async function request(cfg, method, path, { body, auth = true, query, envelope = false, signal } = {}) {
   const url = new URL(path, cfg.url + "/");
   for (const [k, v] of Object.entries(query || {})) {
     if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
@@ -26,67 +34,63 @@ async function request(cfg, method, path, { body, auth = true, query } = {}) {
   const headers = { accept: "application/json" };
   if (body !== undefined) headers["content-type"] = "application/json";
   if (auth) {
-    if (!cfg.key) {
-      throw new ToolgateError(
-        "no_key",
-        "No key. Run `toolgate signup` (free, no card) or set TOOLGATE_KEY.",
-        0,
-      );
-    }
+    if (!cfg.key) throw new ToolgateError("no_key", NO_KEY_MESSAGE, 0);
     headers.authorization = `Bearer ${cfg.key}`;
   }
   let res;
+  let text;
   try {
-    res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal });
+    text = await res.text();
   } catch (e) {
-    throw new ToolgateError("network", `Could not reach ${url.host}: ${e.message}`, 0);
+    const why = e.cause?.code ? `${e.message} (${e.cause.code})` : e.message;
+    throw new ToolgateError("network", `Could not reach ${url.host}: ${why}`, 0);
   }
-  const text = await res.text();
-  let json = null;
+  let json;
   try {
-    json = text ? JSON.parse(text) : null;
+    json = text ? JSON.parse(text) : undefined;
   } catch {
-    throw new ToolgateError("bad_response", `HTTP ${res.status} from ${url.pathname}: ${text.slice(0, 200)}`, res.status);
+    json = undefined;
   }
-  if (!res.ok || (json && json.ok === false)) {
-    const err = (json && json.error) || {};
-    throw new ToolgateError(err.code || `http_${res.status}`, err.message || `HTTP ${res.status}`, res.status, err.details);
+  const isObject = json !== null && typeof json === "object" && !Array.isArray(json);
+  if (!res.ok || (isObject && json.ok === false)) {
+    const err = (isObject && json.error) || {};
+    const message = err.message || `HTTP ${res.status} from ${url.pathname}${!isObject && text ? `: ${text.slice(0, 200)}` : ""}`;
+    throw new ToolgateError(err.code || `http_${res.status}`, message, res.status, err.details);
   }
-  return json && "data" in json ? json.data : json;
+  if (!isObject) {
+    const what = text ? text.slice(0, 200) : "empty body";
+    throw new ToolgateError("bad_response", `HTTP ${res.status} from ${url.pathname} is not a JSON object: ${what}`, res.status);
+  }
+  if (envelope) return json;
+  return "data" in json ? json.data : json;
 }
 
 export const api = {
   /** Public: every capability and tool with live prices. No key needed. */
-  catalog: (cfg) => request(cfg, "GET", "v1/catalog", { auth: false }),
+  catalog: (cfg, { signal } = {}) => request(cfg, "GET", "v1/catalog", { auth: false, signal }),
   /** Public: creates an org, a project and a full-scope key. Key is shown once. */
   signup: (cfg, { org_name, email, project_name }) =>
     request(cfg, "POST", "v1/auth/signup", { auth: false, body: { org_name, email, project_name } }),
   search: (cfg, q, opts = {}) => request(cfg, "GET", "v1/tools/search", { query: { q, ...opts } }),
   describe: (cfg, id) => request(cfg, "GET", `v1/tools/${encodeURIComponent(assertToolId(id))}`),
   /** Returns the whole envelope: { ok, data, meta } so the caller can show provider and cost. */
-  call: async (cfg, id, input, options) => {
-    const url = new URL(`v1/tools/${encodeURIComponent(assertToolId(id))}/call`, cfg.url + "/");
-    if (!cfg.key) throw new ToolgateError("no_key", "No key. Run `toolgate signup` (free, no card) or set TOOLGATE_KEY.", 0);
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${cfg.key}` },
-      body: JSON.stringify(options ? { input, options } : { input }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json || json.ok === false) {
-      const err = (json && json.error) || {};
-      throw new ToolgateError(err.code || `http_${res.status}`, err.message || `HTTP ${res.status}`, res.status, err.details);
-    }
-    return json;
-  },
+  call: (cfg, id, input, options) =>
+    request(cfg, "POST", `v1/tools/${encodeURIComponent(assertToolId(id))}/call`, {
+      body: options ? { input, options } : { input },
+      envelope: true,
+    }),
   balance: (cfg) => request(cfg, "GET", "v1/balance"),
   usage: (cfg, opts = {}) => request(cfg, "GET", "v1/usage", { query: opts }),
 };
 
 /** Flatten the catalog into one row per tool. */
 export function flattenCatalog(catalog) {
+  if (!Array.isArray(catalog?.capabilities)) {
+    throw new ToolgateError("bad_response", "catalog response has no capabilities list", 200);
+  }
   const rows = [];
-  for (const cap of catalog.capabilities || []) {
+  for (const cap of catalog.capabilities) {
     for (const t of cap.tools || []) {
       rows.push({
         id: t.id,

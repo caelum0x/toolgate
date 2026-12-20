@@ -1,3 +1,8 @@
+/** Flags that never take a value, so the word after them stays a positional. */
+const BOOLEAN_FLAGS = new Set(["json", "free", "raw", "dry-run", "no-save"]);
+/** Flags that always take the next word as their value, even if it contains "=". */
+const VALUE_FLAGS = new Set(["input", "max-cost", "max-price", "cache", "provider", "org", "email", "group", "client", "effect", "limit"]);
+
 /** Minimal argv parser: --flag, --key value, --key=value, positionals. */
 export function parseArgs(argv) {
   const flags = {};
@@ -13,12 +18,18 @@ export function parseArgs(argv) {
       if (eq > -1) {
         flags[a.slice(2, eq)] = a.slice(eq + 1);
       } else {
+        const name = a.slice(2);
         const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith("--") && !next.includes("=")) {
-          flags[a.slice(2)] = next;
+        const takesNext =
+          next !== undefined &&
+          !next.startsWith("--") &&
+          !BOOLEAN_FLAGS.has(name) &&
+          (VALUE_FLAGS.has(name) || !next.includes("="));
+        if (takesNext) {
+          flags[name] = next;
           i++;
         } else {
-          flags[a.slice(2)] = true;
+          flags[name] = true;
         }
       }
     } else {

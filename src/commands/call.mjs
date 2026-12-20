@@ -1,6 +1,6 @@
 import { api } from "../api.mjs";
 import { buildInput } from "../args.mjs";
-import { c, json, price } from "../format.mjs";
+import { c, json, microsFlag, price } from "../format.mjs";
 
 /**
  * toolgate call <id> key=value ... [--input '{...}'] [--max-cost N] [--dry-run] [--raw]
@@ -10,9 +10,10 @@ import { c, json, price } from "../format.mjs";
 export async function call(cfg, { flags, positional }) {
   const [id, ...pairs] = positional;
   if (!id) throw new Error("usage: toolgate call <tool-id> key=value ...   (or --input '{\"k\":\"v\"}')");
+  const maxCost = microsFlag(flags["max-cost"], "max-cost");
   const input = buildInput(flags, pairs);
   const options = {};
-  if (flags["max-cost"] !== undefined) options.max_cost_micros = Number(flags["max-cost"]);
+  if (maxCost !== undefined) options.max_cost_micros = maxCost;
   if (flags["dry-run"]) options.dry_run = true;
   if (flags.cache) options.cache = flags.cache;
   if (flags.provider) options.provider = flags.provider;

@@ -9,18 +9,34 @@ export const c = {
   cyan: (s) => (TTY ? `\x1b[36m${s}\x1b[0m` : s),
 };
 
-/** micro-USD -> plain words. 1,000,000 µ$ = $1. */
+/** micro-USD -> plain words. 1,000,000 µ$ = $1. Only an actual 0 reads as free. */
 export function price(micros, basis) {
-  if (micros === 0 || micros === null || micros === undefined) return "free";
+  if (micros === 0) return "free";
+  if (typeof micros !== "number" || !Number.isFinite(micros)) return "unknown";
   const unit = basis && basis !== "per_call" && basis !== "success" ? ` / ${basis.replace(/^per_/, "")}` : "";
   if (micros < 10000) return `${micros} µ$${unit}`;
   return `$${(micros / 1_000_000).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}${unit}`;
 }
 
-/** Spend amounts: $0 instead of "free". */
+/** Spend amounts: $0 instead of "free". A missing amount counts as nothing spent. */
 export function money(micros) {
-  if (!micros) return "$0";
+  if (micros === 0 || micros === null || micros === undefined) return "$0";
   return price(micros);
+}
+
+/** A balance or what is left under a cap: $0 when empty, "unknown" when the server gave none. */
+export function remaining(micros) {
+  return typeof micros === "number" ? money(micros) : "unknown";
+}
+
+/** A flag that must be a whole number of micro-USD, e.g. --max-cost 500. Undefined stays undefined. */
+export function microsFlag(value, name) {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) {
+    const got = value === true ? "nothing" : JSON.stringify(value);
+    throw new Error(`--${name} must be a whole number of micro-USD (1,000,000 µ$ = $1), got ${got}`);
+  }
+  return Number(value);
 }
 
 /** Fixed-width table without any dependency. */

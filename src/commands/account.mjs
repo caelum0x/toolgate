@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { api } from "../api.mjs";
 import { saveConfig } from "../config.mjs";
-import { c, json, money, price } from "../format.mjs";
+import { c, json, money, price, remaining } from "../format.mjs";
 
 const MCP_PATH = "/mcp";
 
@@ -26,11 +26,11 @@ export async function balance(cfg, { flags }) {
   const d = await api.balance(cfg);
   if (flags.json) return console.log(json(d));
   const bal = d.balance;
-  console.log(`balance: ${bal === null || bal === undefined ? c.dim("none attached (free tools only)") : price(bal.available_micros ?? bal.balance_micros ?? bal)}`);
+  console.log(`balance: ${bal === null || bal === undefined ? c.dim("none attached (free tools only)") : remaining(typeof bal === "number" ? bal : bal.available_micros ?? bal.balance_micros)}`);
   const p = d.project || {};
   console.log(`spent today: ${money(p.spent_today_micros)}   this month: ${money(p.spent_this_month_micros)}`);
-  if (p.daily_cap_micros) console.log(`daily cap: ${price(p.daily_cap_micros)} (${price(p.daily_remaining_micros)} left)`);
-  if (p.monthly_cap_micros) console.log(`monthly cap: ${price(p.monthly_cap_micros)} (${price(p.monthly_remaining_micros)} left)`);
+  if (p.daily_cap_micros) console.log(`daily cap: ${price(p.daily_cap_micros)} (${remaining(p.daily_remaining_micros)} left)`);
+  if (p.monthly_cap_micros) console.log(`monthly cap: ${price(p.monthly_cap_micros)} (${remaining(p.monthly_remaining_micros)} left)`);
   if (d.topup_url) console.log(c.dim(`top up: ${d.topup_url}`));
 }
 

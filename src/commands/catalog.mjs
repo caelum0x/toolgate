@@ -1,5 +1,5 @@
 import { api, flattenCatalog } from "../api.mjs";
-import { c, json, price, table } from "../format.mjs";
+import { c, json, microsFlag, price, table } from "../format.mjs";
 
 /** toolgate tools [--free] [--json] : every tool with its price. No key needed. */
 export async function tools(cfg, { flags }) {
@@ -25,8 +25,9 @@ export async function tools(cfg, { flags }) {
 export async function search(cfg, { flags, positional }) {
   const q = positional.join(" ").trim();
   if (!q) throw new Error("usage: toolgate search <what you want to do>");
+  const maxPrice = microsFlag(flags["max-price"], "max-price");
   const data = await api.search(cfg, q, {
-    max_price_micros: flags["max-price"],
+    max_price_micros: maxPrice,
     side_effect: flags.effect,
     limit: flags.limit,
   });

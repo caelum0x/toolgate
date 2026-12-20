@@ -6,22 +6,23 @@ import { loadConfig } from "../config.mjs";
 const FALLBACK_COUNTS = { tools: 23, free: 18 };
 const LIVE_FETCH_TIMEOUT_MS = 1500;
 
-function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms)),
-  ]);
-}
-
-/** Live tool/free counts from the public catalog endpoint (no key needed), falling back on any error. */
+/**
+ * Live tool/free counts from the public catalog endpoint (no key needed), falling back on any error.
+ * The request is aborted at the timeout and the timer cleared when it answers, so neither a slow
+ * server nor a leftover timer keeps the process alive after help has printed.
+ */
 export async function liveCounts(cfg) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), LIVE_FETCH_TIMEOUT_MS);
   try {
-    const catalog = await withTimeout(api.catalog(cfg || loadConfig()), LIVE_FETCH_TIMEOUT_MS);
+    const catalog = await api.catalog(cfg || loadConfig(), { signal: abort.signal });
     const rows = flattenCatalog(catalog);
     if (!rows.length) throw new Error("empty catalog");
     return { tools: rows.length, free: rows.filter((r) => r.free).length };
   } catch {
     return FALLBACK_COUNTS;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
