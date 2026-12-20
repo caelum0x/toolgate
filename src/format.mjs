@@ -63,4 +63,13 @@ export function fail(err) {
   if (err.code === "insufficient_balance" && err.details?.topup_url) {
     process.stderr.write(c.dim(`  top up: ${err.details.topup_url}`) + "\n");
   }
+  if (err.code === "max_cost_exceeded" && err.details) {
+    const d = err.details;
+    process.stderr.write(c.dim(`  quote ${price(d.quote_micros)} is above --max-cost ${price(d.max_cost_micros)}; nothing was charged`) + "\n");
+  }
+  if (err.code === "cap_exceeded" && err.details?.cap) {
+    const d = err.details;
+    const limit = typeof d.limit_micros === "number" ? ` (limit ${money(d.limit_micros)}, spent ${money(d.spent_micros)})` : "";
+    process.stderr.write(c.dim(`  spend cap ${d.cap}${limit}; see toolgate balance`) + "\n");
+  }
 }

@@ -133,7 +133,8 @@ All 18 tools above are priced at 0 µ$. On 2026-11-12 I called each one with a f
   nothing is charged. If it succeeds, exactly the quoted amount is captured.
 - A fresh signup has no balance: paid calls return `402 insufficient_balance` with a `topup_url`.
   Top-ups go through the hosted checkout; no card is needed to use the free tools.
-- `--max-cost N` refuses anything quoted above N µ$. Projects can also set daily and monthly caps.
+- `--max-cost N` refuses anything quoted above N µ$ (`402 max_cost_exceeded`, exit 3, nothing charged);
+  `--dry-run` shows the quote first. Projects can also set daily and monthly caps (`429 cap_exceeded`).
 
 ## CLI reference
 

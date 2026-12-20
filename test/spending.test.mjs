@@ -10,16 +10,24 @@ before(async () => {
     "POST /v1/tools/scribase.db.query/call": (req) => {
       const max = req.body?.options?.max_cost_micros;
       if (typeof max === "number" && max < 50) {
-        return err(402, "max_cost_exceeded", "quote 50 µ$ is above max_cost", { quote_micros: 50, max_cost_micros: max });
+        // Shape and wording of the real server's refusal (switchyard ApiError::max_cost_exceeded).
+        return err(402, "max_cost_exceeded", `Quote 50 µ$ is above max_cost_micros ${max} µ$. Nothing was held or charged.`, {
+          quote_micros: 50,
+          max_cost_micros: max,
+          skipped: [{ tool: "scribase.db.query", provider: "scribase", reason: `quote 50 µ$ is above max_cost_micros ${max}` }],
+        });
       }
       return ok({ rows: [] }, { provider: "scribase", cost_micros: 50 });
     },
     "POST /v1/tools/menivor.video.render/call": err(402, "insufficient_balance", "balance is 0 µ$, quote is 200000 µ$", {
       topup_url: "http://127.0.0.1/topup/test",
     }),
-    "POST /v1/tools/scribase.db.branch.create/call": err(429, "daily_cap_reached", "daily spend cap of $1 reached", {
-      daily_cap_micros: 1_000_000,
-      spent_today_micros: 1_000_000,
+    // The real server's cap refusal (switchyard ApiError::cap_exceeded): 429 cap_exceeded naming the cap.
+    "POST /v1/tools/scribase.db.branch.create/call": err(429, "cap_exceeded", "The project_daily spend cap would be exceeded by this call.", {
+      cap: "project_daily",
+      limit_micros: 1_000_000,
+      spent_micros: 1_000_000,
+      estimated_cost_micros: 10_000,
     }),
     "POST /v1/tools/bad.input/call": err(422, "invalid_input", "input does not match the schema", {
       errors: [{ message: "sql is required" }, { message: "limit must be an integer" }],
@@ -39,7 +47,8 @@ test("--max-cost below the quote is refused, nothing on stdout, exit 3", async (
   const r = await run(["call", "scribase.db.query", "sql=select 1", "--max-cost", "10"]);
   assert.equal(r.code, 3);
   assert.equal(r.stdout, "");
-  assert.match(r.stderr, /error max_cost_exceeded: quote 50 µ\$ is above max_cost/);
+  assert.match(r.stderr, /error max_cost_exceeded: Quote 50 µ\$ is above max_cost_micros 10 µ\$\. Nothing was held or charged\./);
+  assert.match(r.stderr, /quote 50 µ\$ is above --max-cost 10 µ\$; nothing was charged/);
 });
 
 test("--max-cost 0 is sent as 0, not dropped", async () => {
@@ -74,11 +83,12 @@ test("insufficient balance: exit 3, message and top-up link", async () => {
   assert.match(r.stderr, /top up: http:\/\/127\.0\.0\.1\/topup\/test/);
 });
 
-test("daily cap reached: refused with exit 1 and the server's reason", async () => {
+test("spend cap reached: 429 cap_exceeded, exit 1, names the cap", async () => {
   const r = await run(["call", "scribase.db.branch.create"]);
   assert.equal(r.code, 1);
   assert.equal(r.stdout, "");
-  assert.match(r.stderr, /error daily_cap_reached: daily spend cap of \$1 reached/);
+  assert.match(r.stderr, /error cap_exceeded: The project_daily spend cap would be exceeded by this call\./);
+  assert.match(r.stderr, /spend cap project_daily \(limit \$1, spent \$1\); see toolgate balance/);
 });
 
 test("invalid input: each schema error is listed", async () => {

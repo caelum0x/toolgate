@@ -38,9 +38,21 @@ before(async () => {
     "POST /v1/tools/scribase.db.query/call": (req) => {
       const o = req.body?.options || {};
       if (o.max_cost_micros !== undefined && o.max_cost_micros < 50) {
-        return err(402, "max_cost_exceeded", "quote 50 µ$ is above max_cost 10 µ$", { quote_micros: 50, max_cost_micros: o.max_cost_micros });
+        return err(402, "max_cost_exceeded", `Quote 50 µ$ is above max_cost_micros ${o.max_cost_micros} µ$. Nothing was held or charged.`, {
+          quote_micros: 50,
+          max_cost_micros: o.max_cost_micros,
+        });
       }
-      if (o.dry_run) return ok(null, { provider: "scribase", quote_micros: 50, cost_micros: 0, dry_run: true });
+      // The real server's dry-run meta: no provider or cost_micros at the top, the chain under candidates.
+      if (o.dry_run) {
+        return ok(null, {
+          dry_run: true,
+          quote_micros: 50,
+          hold_micros: o.max_cost_micros ?? 50,
+          candidates: [{ tool: "scribase.db.query", provider: "scribase", quote_micros: 50, metered: true }],
+          skipped: [],
+        });
+      }
       return ok({ rows: [[1]] }, { provider: "scribase", cost_micros: 50, cache: "miss", call_id: "call_1" });
     },
     "POST /v1/tools/knowledge.wikipedia.summary/call": ok({ title: "Ada Lovelace" }, { provider: "wikipedia", cost_micros: 0, cache: "hit", call_id: "call_2" }),
@@ -89,11 +101,33 @@ test("search refuses a --max-price that is not a whole number, without calling t
   assert.equal(stub.requests.length, before);
 });
 
-test("call --dry-run asks for a quote only", async () => {
+test("call --dry-run asks for a quote only and prints it", async () => {
   const r = await run(["call", "scribase.db.query", "sql=select 1", "--dry-run"]);
   assert.equal(r.code, 0, r.stderr);
   const req = last("/v1/tools/scribase.db.query/call");
   assert.deepEqual(req.body, { input: { sql: "select 1" }, options: { dry_run: true } });
+  assert.equal(r.stdout, "", "a dry run has no data to print");
+  assert.match(r.stderr, /dry run: quote=50 µ\$ provider=scribase {2}\(nothing ran, nothing was charged\)/);
+  assert.doesNotMatch(r.stderr, /unknown|cost=/);
+});
+
+test("call --dry-run with --max-cost shows the hold when it is above the quote", async () => {
+  const r = await run(["call", "scribase.db.query", "sql=select 1", "--dry-run", "--max-cost", "500"]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stderr, /dry run: quote=50 µ\$ provider=scribase hold=500 µ\$/);
+});
+
+test("call --dry-run --max-cost below the quote is refused like the real call, exit 3", async () => {
+  const r = await run(["call", "scribase.db.query", "sql=select 1", "--dry-run", "--max-cost", "10"]);
+  assert.equal(r.code, 3);
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /error max_cost_exceeded: Quote 50 µ\$ is above max_cost_micros 10 µ\$/);
+});
+
+test("call --dry-run --raw still prints the whole envelope", async () => {
+  const r = await run(["call", "scribase.db.query", "sql=select 1", "--dry-run", "--raw"]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).meta.quote_micros, 50);
 });
 
 test("call sends the key, the input and --max-cost as an integer", async () => {
