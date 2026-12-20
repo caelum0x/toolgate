@@ -158,6 +158,8 @@ Config: `TOOLGATE_KEY` and `TOOLGATE_URL` env vars win over `~/.config/toolgate/
 ## What is in this repo
 
 - `bin/toolgate.mjs`, `src/`: the CLI. Plain Node, no packages, about 400 lines.
+- `test/`: offline tests (`npm test`, or `node --test`) against a local stand-in for the API. They need
+  no key and no network, and run on Node 18 and later.
 - `skills/toolgate/SKILL.md`: the agent skill (when to use which tool, how to read prices, the rules).
 - `.mcp.json`, `.claude-plugin/`, `.cursor-plugin/`: the MCP and plugin manifests.
 - `demo/demo.tape`: the [vhs](https://github.com/charmbracelet/vhs) script that recorded the GIF above
